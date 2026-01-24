@@ -1,12 +1,13 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, AuthState } from '../types';
+import { apiClient } from '../utils/api';
 
 interface AuthContextType extends AuthState {
-  login: (email: string) => Promise<void>;
-  signup: (email: string, name: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signup: (email: string, name: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
-  subscribe: () => Promise<void>;
+  subscribe: () => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -19,54 +20,114 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('gr_user');
-    if (storedUser) {
-      setState({
-        user: JSON.parse(storedUser),
-        isAuthenticated: true,
-        isLoading: false,
-      });
-    } else {
-      setState(prev => ({ ...prev, isLoading: false }));
-    }
+    const initializeAuth = async () => {
+      const storedUser = localStorage.getItem('gr_user');
+      const token = localStorage.getItem('gr_token');
+      
+      if (storedUser && token) {
+        try {
+          // Verify token is still valid by fetching current user
+          const response = await apiClient.getCurrentUser();
+          if (response.data) {
+            const user: User = {
+              id: response.data.id,
+              email: response.data.email,
+              fullName: response.data.full_name,
+              isSubscribed: response.data.is_subscribed,
+              subscriptionExpiry: response.data.subscription_expires,
+              role: response.data.role as 'student' | 'admin',
+            };
+            setState({
+              user,
+              isAuthenticated: true,
+              isLoading: false,
+            });
+          } else {
+            // Token invalid, clear storage
+            localStorage.removeItem('gr_user');
+            localStorage.removeItem('gr_token');
+            setState(prev => ({ ...prev, isLoading: false }));
+          }
+        } catch (error) {
+          // Network error or token invalid
+          localStorage.removeItem('gr_user');
+          localStorage.removeItem('gr_token');
+          setState(prev => ({ ...prev, isLoading: false }));
+        }
+      } else {
+        setState(prev => ({ ...prev, isLoading: false }));
+      }
+    };
+
+    initializeAuth();
   }, []);
 
-  const login = async (email: string) => {
-    // Simulating API call
-    const mockUser: User = {
-      id: 'usr_1',
-      email,
-      fullName: 'John Student',
-      isSubscribed: localStorage.getItem('isSubscribed') === 'true',
-      role: email.includes('admin') ? 'admin' : 'student',
-    };
-    localStorage.setItem('gr_user', JSON.stringify(mockUser));
-    setState({ user: mockUser, isAuthenticated: true, isLoading: false });
+  const login = async (email: string, password: string) => {
+    try {
+      const response = await apiClient.login({ email, password });
+      
+      if (response.data) {
+        const user: User = {
+          id: response.data.user.id,
+          email: response.data.user.email,
+          fullName: response.data.user.full_name,
+          isSubscribed: response.data.user.is_subscribed,
+          subscriptionExpiry: response.data.user.subscription_expires,
+          role: response.data.user.role as 'student' | 'admin',
+        };
+        
+        setState({ user, isAuthenticated: true, isLoading: false });
+        return { success: true };
+      } else {
+        return { success: false, error: response.error || 'Login failed' };
+      }
+    } catch (error) {
+      return { success: false, error: 'Network error. Please try again.' };
+    }
   };
 
-  const signup = async (email: string, name: string) => {
-    const mockUser: User = {
-      id: 'usr_' + Date.now(),
-      email,
-      fullName: name,
-      isSubscribed: false,
-      role: 'student',
-    };
-    localStorage.setItem('gr_user', JSON.stringify(mockUser));
-    setState({ user: mockUser, isAuthenticated: true, isLoading: false });
+  const signup = async (email: string, full_name: string, password: string) => {
+    try {
+      const response = await apiClient.signup({ email, full_name, password });
+      
+      if (response.data) {
+        const user: User = {
+          id: response.data.user.id,
+          email: response.data.user.email,
+          fullName: response.data.user.full_name,
+          isSubscribed: response.data.user.is_subscribed,
+          subscriptionExpiry: response.data.user.subscription_expires,
+          role: response.data.user.role as 'student' | 'admin',
+        };
+        
+        setState({ user, isAuthenticated: true, isLoading: false });
+        return { success: true };
+      } else {
+        return { success: false, error: response.error || 'Signup failed' };
+      }
+    } catch (error) {
+      return { success: false, error: 'Network error. Please try again.' };
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem('gr_user');
+    apiClient.logout();
     setState({ user: null, isAuthenticated: false, isLoading: false });
   };
 
   const subscribe = async () => {
-    if (state.user) {
-      const updatedUser = { ...state.user, isSubscribed: true };
-      localStorage.setItem('isSubscribed', 'true');
-      localStorage.setItem('gr_user', JSON.stringify(updatedUser));
-      setState(prev => ({ ...prev, user: updatedUser }));
+    try {
+      const response = await apiClient.initializePayment();
+      
+      if (response.data && response.data.data.authorization_url) {
+        // Redirect to Paystack payment page
+        window.location.href = response.data.data.authorization_url;
+        return { success: true };
+      } else {
+        return { success: false, error: response.error || 'Payment initialization failed' };
+      }
+    } catch (error) {
+      return { success: false, error: 'Network error. Please try again.' };
     }
   };
 

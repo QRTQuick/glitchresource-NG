@@ -1,8 +1,7 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from typing import Optional, List
 from datetime import datetime
 from models import UserRole, TechTag, ResourceCategory, PaymentStatus
-import uuid
 
 # User Schemas
 class UserBase(BaseModel):
@@ -21,14 +20,13 @@ class GoogleAuthRequest(BaseModel):
     google_token: str
 
 class User(UserBase):
-    id: uuid.UUID
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: str
     role: UserRole
     is_active: bool
     is_verified: bool
     created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 class UserWithSubscription(User):
     is_subscribed: bool
@@ -65,26 +63,24 @@ class ResourceUpdate(BaseModel):
     is_active: Optional[bool] = None
 
 class Resource(ResourceBase):
-    id: uuid.UUID
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: str
     is_active: bool
     created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 # Subscription Schemas
 class SubscriptionBase(BaseModel):
     is_active: bool
 
 class Subscription(SubscriptionBase):
-    id: uuid.UUID
-    user_id: uuid.UUID
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: str
+    user_id: str
     start_date: Optional[datetime]
     end_date: Optional[datetime]
     created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 # Payment Schemas
 class PaymentInitiate(BaseModel):
@@ -95,8 +91,10 @@ class PaymentVerify(BaseModel):
     reference: str
 
 class Payment(BaseModel):
-    id: uuid.UUID
-    user_id: uuid.UUID
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: str
+    user_id: str
     amount: int
     currency: str
     paystack_reference: str
@@ -104,9 +102,6 @@ class Payment(BaseModel):
     payment_method: Optional[str]
     paid_at: Optional[datetime]
     created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 # Admin Schemas
 class AdminStats(BaseModel):
@@ -116,7 +111,7 @@ class AdminStats(BaseModel):
     monthly_revenue: int
 
 class UserStats(BaseModel):
-    id: uuid.UUID
+    id: str
     email: str
     full_name: str
     is_subscribed: bool

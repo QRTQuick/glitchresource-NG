@@ -7,13 +7,26 @@ import { Mail, User, Lock, ArrowRight } from 'lucide-react';
 const SignupPage: React.FC = () => {
   const [email, setEmail] = React.useState('');
   const [name, setName] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
   const { signup } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await signup(email, name);
-    navigate('/dashboard');
+    setIsLoading(true);
+    setError('');
+    
+    const result = await signup(email, name, password);
+    
+    if (result.success) {
+      navigate('/dashboard');
+    } else {
+      setError(result.error || 'Signup failed');
+    }
+    
+    setIsLoading(false);
   };
 
   return (
@@ -24,6 +37,12 @@ const SignupPage: React.FC = () => {
 
         <h1 className="text-2xl font-bold text-center mb-2 pt-4">Create Account</h1>
         <p className="text-zinc-500 text-center mb-8">Join the glitchresource-NG community</p>
+        
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm">
+            {error}
+          </div>
+        )}
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -37,6 +56,7 @@ const SignupPage: React.FC = () => {
                 placeholder="Your Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                disabled={isLoading}
               />
             </div>
           </div>
@@ -52,6 +72,7 @@ const SignupPage: React.FC = () => {
                 placeholder="you@university.edu.ng"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
               />
             </div>
           </div>
@@ -63,17 +84,27 @@ const SignupPage: React.FC = () => {
               <input
                 type="password"
                 required
+                minLength={6}
                 className="w-full pl-10 pr-4 py-3 bg-black border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-green-500 outline-none transition-all"
                 placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
               />
             </div>
+            <p className="text-xs text-zinc-500 mt-1">Minimum 6 characters</p>
           </div>
 
           <button
             type="submit"
-            className="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-500 transition-all flex items-center justify-center gap-2 mt-6 shadow-lg shadow-green-900/20"
+            disabled={isLoading}
+            className="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-500 transition-all flex items-center justify-center gap-2 mt-6 shadow-lg shadow-green-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Create Account <ArrowRight className="w-5 h-5" />
+            {isLoading ? 'Creating Account...' : (
+              <>
+                Create Account <ArrowRight className="w-5 h-5" />
+              </>
+            )}
           </button>
         </form>
 

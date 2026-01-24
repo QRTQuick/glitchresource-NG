@@ -1,0 +1,51 @@
+modules = ["nodejs-18", "python-3.11"]
+
+[nix]
+channel = "stable-24_05"
+
+[workflows]
+
+[workflows.backend]
+name = "Backend"
+author = "agent"
+
+[workflows.backend.metadata]
+agentRequireRestartOnSave = false
+
+[workflows.backend.tasks]
+
+[workflows.backend.tasks.initializeDatabase]
+name = "Initialize Database"
+command = "cd backend && python create_db.py"
+
+[workflows.backend.tasks.startBackend]
+name = "Start Backend"
+command = "cd backend && python main.py"
+
+[workflows.frontend]
+name = "Frontend"
+author = "agent"
+
+[workflows.frontend.metadata]
+agentRequireRestartOnSave = false
+
+[workflows.frontend.tasks]
+
+[workflows.frontend.tasks.installDependencies]
+name = "Install Dependencies"
+command = "npm install"
+
+[workflows.frontend.tasks.startFrontend]
+name = "Start Frontend"
+command = "npm run dev"
+
+[deployment]
+run = ["sh", "-c", "cd backend && python main.py"]
+
+[[ports]]
+localPort = 8000
+externalPort = 80
+
+[[ports]]
+localPort = 3000
+externalPort = 3000

@@ -5,8 +5,9 @@ from contextlib import asynccontextmanager
 import os
 from dotenv import load_dotenv
 
-from database import engine, Base
-from routers import auth, users, resources, payments, admin
+from database import engine
+from models import Base
+from routers import auth, users, resources, admin
 from utils.auth import verify_token
 
 load_dotenv()
@@ -19,7 +20,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="GlitchResource-NG API",
-    description="Backend API for Nigerian tech student resource platform",
+    description="Free backend API for Nigerian tech student resource platform",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -36,20 +37,19 @@ app.add_middleware(
 # Security
 security = HTTPBearer()
 
-# Include routers
+# Include routers (removed payment routers)
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(resources.router, prefix="/api/resources", tags=["Resources"])
-app.include_router(payments.router, prefix="/api/payments", tags=["Payments"])
 app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])
 
 @app.get("/")
 async def root():
-    return {"message": "GlitchResource-NG API is running"}
+    return {"message": "GlitchResource-NG API is running - 100% FREE for students!"}
 
 @app.get("/api/health")
 async def health_check():
-    return {"status": "healthy", "service": "glitchresource-ng-api"}
+    return {"status": "healthy", "service": "glitchresource-ng-api", "pricing": "FREE"}
 
 if __name__ == "__main__":
     import uvicorn

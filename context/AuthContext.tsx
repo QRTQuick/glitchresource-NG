@@ -7,7 +7,6 @@ interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signup: (email: string, name: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
-  subscribe: () => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,8 +32,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               id: response.data.id,
               email: response.data.email,
               fullName: response.data.full_name,
-              isSubscribed: response.data.is_subscribed,
-              subscriptionExpiry: response.data.subscription_expires,
+              isSubscribed: true, // All users have free access now
+              subscriptionExpiry: undefined, // No expiry for free access
               role: response.data.role as 'student' | 'admin',
             };
             setState({
@@ -71,8 +70,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id: response.data.user.id,
           email: response.data.user.email,
           fullName: response.data.user.full_name,
-          isSubscribed: response.data.user.is_subscribed,
-          subscriptionExpiry: response.data.user.subscription_expires,
+          isSubscribed: true, // All users have free access now
+          subscriptionExpiry: undefined, // No expiry for free access
           role: response.data.user.role as 'student' | 'admin',
         };
         
@@ -95,8 +94,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id: response.data.user.id,
           email: response.data.user.email,
           fullName: response.data.user.full_name,
-          isSubscribed: response.data.user.is_subscribed,
-          subscriptionExpiry: response.data.user.subscription_expires,
+          isSubscribed: true, // All users have free access now
+          subscriptionExpiry: undefined, // No expiry for free access
           role: response.data.user.role as 'student' | 'admin',
         };
         
@@ -115,24 +114,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setState({ user: null, isAuthenticated: false, isLoading: false });
   };
 
-  const subscribe = async () => {
-    try {
-      const response = await apiClient.initializePayment();
-      
-      if (response.data && response.data.data.authorization_url) {
-        // Redirect to Paystack payment page
-        window.location.href = response.data.data.authorization_url;
-        return { success: true };
-      } else {
-        return { success: false, error: response.error || 'Payment initialization failed' };
-      }
-    } catch (error) {
-      return { success: false, error: 'Network error. Please try again.' };
-    }
-  };
-
   return (
-    <AuthContext.Provider value={{ ...state, login, signup, logout, subscribe }}>
+    <AuthContext.Provider value={{ ...state, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

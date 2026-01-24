@@ -23,11 +23,11 @@ FRONTEND_URL=https://your-replit-url.replit.app
 BACKEND_URL=https://your-replit-url.replit.app
 ```
 
-#### **For Paystack Integration (Get from Paystack Dashboard):**
+#### **For Flutterwave Integration (Student-friendly, no age restrictions):**
 ```
-PAYSTACK_PUBLIC_KEY=pk_test_your_paystack_public_key
-PAYSTACK_SECRET_KEY=sk_test_your_paystack_secret_key
-PAYSTACK_WEBHOOK_SECRET=your_paystack_webhook_secret
+FLUTTERWAVE_PUBLIC_KEY=FLWPUBK_TEST-your_flutterwave_public_key
+FLUTTERWAVE_SECRET_KEY=FLWSECK_TEST-your_flutterwave_secret_key
+FLUTTERWAVE_WEBHOOK_SECRET=your_flutterwave_webhook_secret
 ```
 
 #### **For Google OAuth (Get from Google Cloud Console):**
@@ -37,21 +37,43 @@ GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_REDIRECT_URI=https://your-replit-url.replit.app/auth/google/callback
 ```
 
-### 3. **Get Paystack API Keys**
+### 3. **Get Flutterwave API Keys (Student-Friendly)**
 
-1. **Sign up at [Paystack](https://paystack.com)**
-   - Create a Nigerian business account
-   - Complete verification process
+**Why Flutterwave?** ✅ No age restrictions, supports Nigerian students, easy verification
+
+1. **Sign up at [Flutterwave](https://flutterwave.com)**
+   - Create account with your email
+   - No strict age verification required
+   - Student-friendly platform
 
 2. **Get Test Keys:**
-   - Go to Settings → API Keys & Webhooks
-   - Copy your **Test Public Key** (starts with `pk_test_`)
-   - Copy your **Test Secret Key** (starts with `sk_test_`)
+   - Go to Settings → API Keys
+   - Copy your **Test Public Key** (starts with `FLWPUBK_TEST-`)
+   - Copy your **Test Secret Key** (starts with `FLWSECK_TEST-`)
 
 3. **Set up Webhook:**
-   - In Paystack Dashboard → Settings → API Keys & Webhooks
-   - Add webhook URL: `https://your-replit-url.replit.app/api/payments/webhook`
+   - In Flutterwave Dashboard → Settings → Webhooks
+   - Add webhook URL: `https://your-replit-url.replit.app/api/flutterwave/webhook`
    - Copy the webhook secret
+
+#### **Alternative Student-Friendly Payment Platforms:**
+- **Korapay** - [korapay.com](https://korapay.com) (Very student-friendly)
+- **Monnify** - [monnify.com](https://monnify.com) (Bank transfer focused)
+- **Squadco** - [squadco.com](https://squadco.com) (Youth-friendly)
+
+### 4. **Free Subdomain Options**
+
+You don't need to buy a domain! Use these free options:
+
+#### **Replit Subdomain (Recommended):**
+- **Your URL:** `https://your-app-name.replit.app`
+- **Automatic HTTPS**
+- **No setup required**
+
+#### **Other Free Options:**
+- **Netlify:** `your-app.netlify.app`
+- **Vercel:** `your-app.vercel.app`
+- **Railway:** `your-app.railway.app`
 
 ### 4. **Get Google OAuth Credentials**
 
@@ -123,15 +145,16 @@ npm run dev
    - Update `FRONTEND_URL` and `BACKEND_URL` in secrets
 
 4. **Payment not working:**
-   - Verify Paystack keys are correct
+   - Verify Flutterwave keys are correct
    - Check webhook URL is accessible
    - Ensure you're using test keys for development
+   - Try alternative: Korapay or Monnify for students
 
 ### **Production Deployment:**
 
-1. **Switch to Live Paystack Keys:**
-   - Replace `pk_test_` with `pk_live_`
-   - Replace `sk_test_` with `sk_live_`
+1. **Switch to Live Flutterwave Keys:**
+   - Replace `FLWPUBK_TEST-` with `FLWPUBK-`
+   - Replace `FLWSECK_TEST-` with `FLWSECK-`
 
 2. **Update Environment:**
    ```

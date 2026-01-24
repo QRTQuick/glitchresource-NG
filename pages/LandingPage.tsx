@@ -1,8 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle, Code, Smartphone, Zap } from 'lucide-react';
-import { PRICING_LABEL } from '../constants';
+import { CheckCircle, Code, Smartphone, Zap, Star } from 'lucide-react';
 
 const LandingPage: React.FC = () => {
   return (
@@ -17,7 +16,7 @@ const LandingPage: React.FC = () => {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-block px-4 py-1.5 mb-8 rounded-full bg-zinc-900 border border-zinc-800 text-green-500 text-xs font-bold uppercase tracking-widest animate-pulse">
-            Now Available: Android Clean UI Kits
+            🎉 Now 100% FREE for Students!
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-8">
             Build Clean. <br />
@@ -25,14 +24,14 @@ const LandingPage: React.FC = () => {
           </h1>
           <p className="text-xl text-zinc-400 max-w-3xl mx-auto mb-12 leading-relaxed">
             Professional project templates, clean UI components, and robust backend boilerplates. 
-            Tailored specifically for Nigerian students learning React, Python, and Android.
+            Completely FREE for Nigerian students learning React, Python, and Android.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-6">
             <Link
               to="/signup"
               className="bg-green-600 text-white px-10 py-4 rounded-xl text-lg font-bold hover:bg-green-500 transition-all shadow-xl shadow-green-900/40"
             >
-              Get Instant Access
+              Get Free Access
             </Link>
             <Link
               to="/resources"
@@ -49,7 +48,7 @@ const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl font-bold text-white">Everything you need to ship</h2>
-            <p className="text-zinc-500 mt-4">Standardized resources that save you weeks of research.</p>
+            <p className="text-zinc-500 mt-4">Standardized resources that save you weeks of research - completely free!</p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="group bg-zinc-900 p-8 rounded-2xl border border-zinc-800 hover:border-green-500/50 transition-all">
@@ -77,21 +76,24 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Pricing */}
+      {/* Free Access Section */}
       <section id="pricing" className="py-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-zinc-900 rounded-3xl p-8 md:p-12 border border-zinc-800 text-center relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-green-500/5 -mr-32 -mt-32 rounded-full blur-3xl"></div>
-            <h2 className="text-3xl font-bold mb-4 text-white">Simple, One-Plan Pricing</h2>
-            <div className="text-5xl font-extrabold mb-4 text-orange-500">{PRICING_LABEL}</div>
-            <p className="text-zinc-400 mb-8">Access all current and future resources for a full year.</p>
+            <Star className="w-16 h-16 text-green-500 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold mb-4 text-white">100% Free Access</h2>
+            <div className="text-5xl font-extrabold mb-4 text-green-500">₦0</div>
+            <p className="text-zinc-400 mb-8">All resources are completely free for Nigerian students. No hidden costs!</p>
             <ul className="text-left space-y-4 mb-10 max-w-xs mx-auto">
               {[
                 'Full Resource Library',
                 'UI Templates & Icons',
                 'Backend Boilerplates',
                 'Android Starter Projects',
-                'New Resources Monthly'
+                'New Resources Monthly',
+                'No Age Restrictions',
+                'No Payment Required'
               ].map((feature) => (
                 <li key={feature} className="flex items-center gap-3 text-zinc-300">
                   <CheckCircle className="w-5 h-5 text-green-500" />
@@ -103,8 +105,11 @@ const LandingPage: React.FC = () => {
               to="/signup"
               className="inline-block bg-green-600 text-white px-10 py-4 rounded-xl font-bold hover:bg-green-500 transition-colors w-full shadow-lg shadow-green-900/20"
             >
-              Pay via Paystack
+              Start Building for FREE
             </Link>
+            <p className="text-xs text-zinc-500 mt-4">
+              🇳🇬 Built specifically for Nigerian tech students
+            </p>
           </div>
         </div>
       </section>

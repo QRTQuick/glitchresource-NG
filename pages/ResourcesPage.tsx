@@ -3,7 +3,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { MOCK_RESOURCES } from '../constants';
 import { Category, Resource } from '../types';
-import { Search, Lock, Copy, Download, Tag, Calendar } from 'lucide-react';
+import { Search, Copy, Download, Tag, Calendar } from 'lucide-react';
 
 const ResourcesPage: React.FC = () => {
   const { user } = useAuth();
@@ -18,10 +18,7 @@ const ResourcesPage: React.FC = () => {
   });
 
   const handleAction = (res: Resource) => {
-    if (!user?.isSubscribed) {
-      alert('Subscription required to access this resource.');
-      return;
-    }
+    // All resources are now free - no subscription check needed
     if (res.snippet) {
       navigator.clipboard.writeText(res.snippet);
       alert('Code snippet copied to clipboard!');
@@ -35,7 +32,7 @@ const ResourcesPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">Resource Library</h1>
-          <p className="text-zinc-500 mt-1">Professional tools for Nigerian student projects.</p>
+          <p className="text-zinc-500 mt-1">Free professional tools for Nigerian student projects.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4">
@@ -62,6 +59,17 @@ const ResourcesPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Free Access Banner */}
+      <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4 mb-8">
+        <div className="flex items-center gap-2 text-green-400">
+          <span className="text-lg">🎉</span>
+          <span className="font-bold">All Resources Are FREE!</span>
+        </div>
+        <p className="text-green-300 text-sm mt-1">
+          No subscription required. Download and use all templates for your projects.
+        </p>
+      </div>
+
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredResources.map((res) => (
           <div key={res.id} className="bg-zinc-900 rounded-2xl border border-zinc-800 overflow-hidden flex flex-col hover:border-zinc-700 transition-all group">
@@ -70,8 +78,8 @@ const ResourcesPage: React.FC = () => {
                 <span className="px-2 py-1 bg-green-500/10 text-green-500 rounded text-[10px] font-bold uppercase tracking-widest border border-green-500/20">
                   {res.tech}
                 </span>
-                <span className="text-zinc-600">
-                  {!user?.isSubscribed && <Lock className="w-4 h-4" />}
+                <span className="px-2 py-1 bg-green-500/10 text-green-500 rounded text-[10px] font-bold uppercase tracking-widest border border-green-500/20">
+                  FREE
                 </span>
               </div>
               <h3 className="text-xl font-bold mb-2 text-white group-hover:text-green-500 transition-colors">{res.title}</h3>
@@ -94,19 +102,13 @@ const ResourcesPage: React.FC = () => {
             <div className="px-6 py-4 bg-zinc-950/50 border-t border-zinc-800 flex justify-between items-center">
               <button
                 onClick={() => handleAction(res)}
-                className={`flex items-center gap-2 text-sm font-bold transition-colors ${
-                  user?.isSubscribed 
-                    ? 'text-green-500 hover:text-green-400' 
-                    : 'text-zinc-600 cursor-not-allowed'
-                }`}
+                className="flex items-center gap-2 text-sm font-bold text-green-500 hover:text-green-400 transition-colors"
               >
                 {res.snippet ? <><Copy className="w-4 h-4" /> Copy Snippet</> : <><Download className="w-4 h-4" /> Download Files</>}
               </button>
-              {!user?.isSubscribed && (
-                <span className="text-[10px] bg-orange-500/10 text-orange-500 px-2 py-0.5 rounded-full font-bold uppercase border border-orange-500/20">
-                  Premium
-                </span>
-              )}
+              <span className="text-[10px] bg-green-500/10 text-green-500 px-2 py-0.5 rounded-full font-bold uppercase border border-green-500/20">
+                FREE
+              </span>
             </div>
           </div>
         ))}

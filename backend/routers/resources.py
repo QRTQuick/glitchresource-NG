@@ -4,23 +4,11 @@ from typing import List, Optional
 from datetime import datetime
 
 from database import get_db
-from models import User, Resource, Subscription, ResourceCategory, TechTag
+from models import User, Resource, ResourceCategory, TechTag
 from schemas import Resource as ResourceSchema
 from utils.auth import get_current_active_user
 
 router = APIRouter()
-
-def check_user_subscription(user: User, db: Session) -> bool:
-    """Check if user has active subscription"""
-    subscription = db.query(Subscription).filter(Subscription.user_id == user.id).first()
-    
-    if not subscription or not subscription.is_active:
-        return False
-    
-    if subscription.end_date and subscription.end_date <= datetime.utcnow():
-        return False
-    
-    return True
 
 @router.get("/", response_model=List[ResourceSchema])
 async def get_resources(
@@ -32,7 +20,7 @@ async def get_resources(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
-    """Get all resources (filtered)"""
+    """Get all resources (filtered) - All resources are FREE!"""
     query = db.query(Resource).filter(Resource.is_active == True)
     
     if category:
@@ -57,7 +45,7 @@ async def get_resource(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
-    """Get a specific resource"""
+    """Get a specific resource - FREE for all users!"""
     resource = db.query(Resource).filter(
         Resource.id == resource_id,
         Resource.is_active == True
@@ -77,14 +65,7 @@ async def get_resource_content(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
-    """Get resource content (requires active subscription)"""
-    # Check subscription
-    if not check_user_subscription(current_user, db):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Active subscription required to access resource content"
-        )
-    
+    """Get resource content - FREE for all users! No subscription required."""
     resource = db.query(Resource).filter(
         Resource.id == resource_id,
         Resource.is_active == True
@@ -101,7 +82,8 @@ async def get_resource_content(
         "title": resource.title,
         "snippet": resource.snippet,
         "download_url": resource.download_url,
-        "file_path": resource.file_path
+        "file_path": resource.file_path,
+        "message": "All resources are FREE for Nigerian students! 🇳🇬"
     }
 
 @router.get("/categories/list")

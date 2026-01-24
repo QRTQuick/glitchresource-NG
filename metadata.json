@@ -1,0 +1,7 @@
+{
+  "name": "glitchresource-NG",
+  "description": "A professional resource platform for Nigerian tech students offering clean UI templates, backend boilerplates, and structured project resources.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

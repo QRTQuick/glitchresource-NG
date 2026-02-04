@@ -13,7 +13,7 @@ if not DATABASE_URL or "postgresql" in DATABASE_URL:
     print("Using SQLite for development...")
     DATABASE_URL = "sqlite:///./glitchresource.db"
 
-print(f"Connecting to database: {DATABASE_URL}")
+print(f"Connecting to 0 database: {DATABASE_URL}")
 
 if DATABASE_URL.startswith("sqlite"):
     engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
